@@ -1,14 +1,16 @@
 import React from 'react';
 import Download from 'lucide-react/dist/esm/icons/download';
-import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left';
-import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right';
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
+import ChevronUp from 'lucide-react/dist/esm/icons/chevron-up';
 import Earth from 'lucide-react/dist/esm/icons/earth';
 import Languages from 'lucide-react/dist/esm/icons/languages';
 import ListChecks from 'lucide-react/dist/esm/icons/list-checks';
 import LinkIcon from 'lucide-react/dist/esm/icons/link';
 import MapIcon from 'lucide-react/dist/esm/icons/map';
 import Moon from 'lucide-react/dist/esm/icons/moon';
+import Search from 'lucide-react/dist/esm/icons/search';
 import Sun from 'lucide-react/dist/esm/icons/sun';
+import X from 'lucide-react/dist/esm/icons/x';
 import { COUNTRIES } from './countries.js';
 import { MESSAGES, getCountryName } from './i18n.js';
 import { exportMapPng } from './mapExport.js';
@@ -48,6 +50,17 @@ export function App() {
   const mapStyleRef = React.useRef(mapStyle);
   const mapProjectionRef = React.useRef(mapProjection);
   const visitedRef = React.useRef(visited);
+  const modalRef = React.useRef(null);
+  const modalReturnFocusRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!isModalOpen) {
+      return undefined;
+    }
+
+    modalRef.current?.focus();
+    return () => modalReturnFocusRef.current?.focus();
+  }, [isModalOpen]);
 
   React.useEffect(() => {
     writeStateToUrl(
@@ -230,6 +243,38 @@ export function App() {
     });
   };
 
+  const openCountries = () => {
+    modalReturnFocusRef.current = document.activeElement;
+    setQuery('');
+    setIsModalOpen(true);
+  };
+
+  const handleModalKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setIsModalOpen(false);
+      return;
+    }
+
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const focusable = modalRef.current?.querySelectorAll('button:not([disabled]), input:not([disabled])');
+    if (!focusable?.length) {
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === modalRef.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   const toggleAllCountries = () => {
     setVisited((current) => {
       if (current.size === COUNTRIES.length) {
@@ -286,7 +331,7 @@ export function App() {
   const shouldRenderMapbox = canUseMapbox();
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell${mapStyle === 'dark' ? ' app-shell--dark' : ''}`}>
       <section className="map-stage" aria-label={messages.mapStageLabel}>
         {shouldRenderMapbox && (
           <div ref={mapboxContainerRef} className="mapbox-map" role="img" aria-label={messages.mapLabel} />
@@ -303,84 +348,80 @@ export function App() {
 
       <img className="app-logo" src="/logo.png" alt="Been There" />
 
-      {isToolbarCollapsed ? (
+      <div className="toolbar" role="toolbar" aria-label={messages.mapActions}>
+        <button
+          type="button"
+          className="toolbar-primary"
+          onClick={openCountries}
+          aria-label={`${messages.countriesButton}: ${visited.size}`}
+          title={messages.countriesButton}
+        >
+          <ListChecks aria-hidden="true" />
+          <span>{messages.countriesButton}</span>
+          <span className="toolbar-count" aria-hidden="true">{visited.size}</span>
+        </button>
         <button
           type="button"
           className="toolbar-toggle"
-          onClick={() => setIsToolbarCollapsed(false)}
-          aria-label={messages.expandToolbar}
-          title={messages.expandToolbar}
+          onClick={() => setIsToolbarCollapsed((current) => !current)}
+          aria-label={isToolbarCollapsed ? messages.expandToolbar : messages.collapseToolbar}
+          aria-expanded={!isToolbarCollapsed}
+          aria-controls="map-actions"
+          title={isToolbarCollapsed ? messages.expandToolbar : messages.collapseToolbar}
         >
-          <ChevronLeft aria-hidden="true" />
+          {isToolbarCollapsed ? <ChevronDown aria-hidden="true" /> : <ChevronUp aria-hidden="true" />}
         </button>
-      ) : (
-        <div className="toolbar" aria-label="Map actions">
-          <button
-            type="button"
-            className="toolbar-button"
-            onClick={() => setIsToolbarCollapsed(true)}
-            aria-label={messages.collapseToolbar}
-            title={messages.collapseToolbar}
-          >
-            <ChevronRight aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="toolbar-button"
-            onClick={() => setIsModalOpen(true)}
-            aria-label={messages.countriesButton}
-            title={messages.countriesButton}
-          >
-            <ListChecks aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="toolbar-button"
-            onClick={toggleMapProjection}
-            aria-label={projectionToggleLabel}
-            title={projectionToggleLabel}
-          >
-            {mapProjection === 'globe' ? <MapIcon aria-hidden="true" /> : <Earth aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            className="toolbar-button"
-            onClick={copyShareLink}
-            aria-label={messages.copyLink}
-            title={messages.copyLink}
-          >
-            <LinkIcon aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="toolbar-button toolbar-button--export"
-            onClick={exportPng}
-            aria-label={messages.exportPng}
-            title={messages.exportPng}
-          >
-            <Download aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="toolbar-button toolbar-button--text"
-            onClick={toggleLanguage}
-            aria-label={messages.languageLabel}
-            title={messages.languageLabel}
-          >
-            <Languages aria-hidden="true" />
-            <span>{language.toUpperCase()}</span>
-          </button>
-          <button
-            type="button"
-            className="toolbar-button"
-            onClick={toggleMapStyle}
-            aria-label={messages.styleToggleLabel}
-            title={messages.styleToggleLabel}
-          >
-            {mapStyle === 'dark' ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
-          </button>
-        </div>
-      )}
+        {!isToolbarCollapsed && (
+          <div className="toolbar-actions" id="map-actions">
+            <button
+              type="button"
+              className="toolbar-button"
+              onClick={toggleMapProjection}
+              aria-label={projectionToggleLabel}
+              title={projectionToggleLabel}
+            >
+              {mapProjection === 'globe' ? <MapIcon aria-hidden="true" /> : <Earth aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="toolbar-button"
+              onClick={copyShareLink}
+              aria-label={messages.copyLink}
+              title={messages.copyLink}
+            >
+              <LinkIcon aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="toolbar-button"
+              onClick={exportPng}
+              aria-label={messages.exportPng}
+              title={messages.exportPng}
+            >
+              <Download aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="toolbar-button toolbar-button--text"
+              onClick={toggleLanguage}
+              aria-label={messages.languageLabel}
+              title={messages.languageLabel}
+            >
+              <Languages aria-hidden="true" />
+              <span>{language.toUpperCase()}</span>
+            </button>
+            <button
+              type="button"
+              className="toolbar-button"
+              onClick={toggleMapStyle}
+              aria-label={messages.styleToggleLabel}
+              title={messages.styleToggleLabel}
+            >
+              {mapStyle === 'dark' ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            </button>
+          </div>
+        )}
+      </div>
 
       {(copyStatus || exportStatus) && (
         <div className="status" role="status">
@@ -391,11 +432,14 @@ export function App() {
       {isModalOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={() => setIsModalOpen(false)}>
           <section
-            className="country-modal"
+            ref={modalRef}
+            className={`country-modal${normalizedQuery ? ' country-modal--filtered' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="countries-title"
+            tabIndex={-1}
             onMouseDown={(event) => event.stopPropagation()}
+            onKeyDown={handleModalKeyDown}
           >
             <header className="modal-header">
               <div>
@@ -403,25 +447,32 @@ export function App() {
                 <p>{messages.modalSummary(visited.size, COUNTRIES.length)}</p>
               </div>
               <button type="button" className="icon-button" aria-label={messages.close} onClick={() => setIsModalOpen(false)}>
-                ×
+                <X aria-hidden="true" />
               </button>
             </header>
 
             <div className="modal-tools">
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={messages.searchPlaceholder}
-                autoFocus
-              />
+              <div className="search-field">
+                <Search aria-hidden="true" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={messages.searchPlaceholder}
+                  aria-label={messages.searchPlaceholder}
+                />
+              </div>
               <button type="button" onClick={toggleAllCountries}>
                 {visited.size === COUNTRIES.length ? messages.clear : messages.selectAll}
               </button>
             </div>
 
             <div className="country-list">
+              {filteredCountries.length === 0 && (
+                <p className="country-empty">{messages.noCountriesFound}</p>
+              )}
               {filteredCountries.map((country) => (
-                <label key={country.code} className="country-row">
+                <label key={country.code} className={`country-row${visited.has(country.code) ? ' country-row--selected' : ''}`}>
                   <input
                     type="checkbox"
                     checked={visited.has(country.code)}
