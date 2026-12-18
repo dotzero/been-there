@@ -12,7 +12,7 @@ import Search from 'lucide-react/dist/esm/icons/search';
 import Sun from 'lucide-react/dist/esm/icons/sun';
 import X from 'lucide-react/dist/esm/icons/x';
 import { COUNTRIES } from './countries.js';
-import { MESSAGES, getCountryName } from './i18n.js';
+import { MESSAGES, getCountryName, getPageTitle } from './i18n.js';
 import { exportMapPng } from './mapExport.js';
 import {
   addMapboxAttribution,
@@ -86,6 +86,10 @@ export function App() {
 
     return () => window.clearTimeout(timeoutId);
   }, [copyStatus, exportStatus]);
+
+  React.useEffect(() => {
+    document.title = getPageTitle(visited.size);
+  }, [visited.size]);
 
   React.useEffect(() => {
     visitedRef.current = visited;

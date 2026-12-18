@@ -5,6 +5,12 @@ import ruCountries from 'i18n-iso-countries/langs/ru.json';
 isoCountries.registerLocale(enCountries);
 isoCountries.registerLocale(ruCountries);
 
+export function getPageTitle(count) {
+  if (count === 0) return 'Been There';
+
+  return `Been to ${count} ${count === 1 ? 'Country' : 'Countries'} and Counting`;
+}
+
 export const MESSAGES = {
   en: {
     countriesButton: 'Countries',
