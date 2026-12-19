@@ -33,20 +33,23 @@ Add your public Mapbox token:
 
 ```env
 MAPBOX_TOKEN=pk.your_public_mapbox_token_here
+SITE_URL=https://map.example.com
 ```
 
 Mapbox public tokens are safe to use in browser apps, but you should restrict the token by allowed URLs in your Mapbox account before publishing.
 
+For social link previews, set `SITE_URL` to your public origin, including the scheme and optional port, without a path. Vite reads it at build time. Docker reads it at container startup, so the same image works on different domains. If omitted, preview URLs are relative and some social networks may not display the image.
+
 ## Run with Docker
 
 ```bash
-docker run -d --rm -p 8080:80 -e MAPBOX_TOKEN=pk.your_public_mapbox_token_here ghcr.io/dotzero/been-there:latest
+docker run -d --rm -p 8080:80 -e MAPBOX_TOKEN=pk.your_public_mapbox_token_here -e SITE_URL=https://map.example.com ghcr.io/dotzero/been-there:latest
 ```
 
 ## Run with Docker Compose
 
 ```bash
-MAPBOX_TOKEN=pk.your_public_mapbox_token_here docker compose up -d
+MAPBOX_TOKEN=pk.your_public_mapbox_token_here SITE_URL=https://map.example.com docker compose up -d
 ```
 
 ## Development

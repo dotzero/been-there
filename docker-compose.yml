@@ -5,6 +5,7 @@ services:
       context: .
     environment:
       MAPBOX_TOKEN: ${MAPBOX_TOKEN:-}
+      SITE_URL: ${SITE_URL:-}
     restart: unless-stopped
     ports:
       - "8080:80"
