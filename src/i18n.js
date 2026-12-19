@@ -6,7 +6,7 @@ isoCountries.registerLocale(enCountries);
 isoCountries.registerLocale(ruCountries);
 
 export function getPageTitle(count) {
-  if (count === 0) return 'Been There';
+  if (count === 0) return 'Been There — Map the Countries You’ve Visited';
 
   return `Been to ${count} ${count === 1 ? 'Country' : 'Countries'} and Counting`;
 }

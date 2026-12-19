@@ -30,6 +30,16 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .app-shell {
   --ink: #1b2939;
   --muted: #516174;
@@ -322,7 +332,7 @@ button {
   padding: 24px 24px 18px;
 }
 
-.modal-header h1 {
+.modal-header h2 {
   margin: 0;
   font-size: clamp(1.3rem, 2vw, 1.5rem);
   font-weight: 700;

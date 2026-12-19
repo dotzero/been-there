@@ -14,4 +14,6 @@ fi
 
 sed -E -e "s|__MAPBOX_TOKEN__|$sed_token|g" \
   -e "/og:url|og:image|twitter:image/s|content=\"/|content=\"$site_url/|" \
+  -e "/rel=\"canonical\"/s|href=\"/|href=\"$site_url/|" \
+  -e 's|"url": "/|"url": "'"$site_url"'/|' \
   /etc/been-there.html > /usr/share/nginx/html/index.html

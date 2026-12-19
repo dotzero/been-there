@@ -447,7 +447,7 @@ export function App() {
           >
             <header className="modal-header">
               <div>
-                <h1 id="countries-title">{messages.modalTitle}</h1>
+                <h2 id="countries-title">{messages.modalTitle}</h2>
                 <p>{messages.modalSummary(visited.size, COUNTRIES.length)}</p>
               </div>
               <button type="button" className="icon-button" aria-label={messages.close} onClick={() => setIsModalOpen(false)}>
